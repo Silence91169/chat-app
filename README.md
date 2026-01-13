@@ -61,7 +61,7 @@ MyChatApp is a modern, full-stack real-time chat application that brings people 
 
 | Layer  | Platform | Link                                           |
 | ------ | -------- | ---------------------------------------------- |
-| Web    | Vercel   | https://chat-app-client-gules.vercel.app       |
+| Web    | Vercel   | https://chat91169.vercel.app/       |
 | Server | Render   | https://chat-app-api-59jt.onrender.com         |
 
 <a id="repository-structure"></a>
