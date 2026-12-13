@@ -1,6 +1,11 @@
 import Room from "../model/rooms.model.js";
 import Message from "../model/messages.model.js";
 import Friendship from "../model/friend.model.js";
+import {
+  acceptedFriendshipQuery,
+  getOtherParticipantId,
+  isRoomParticipant,
+} from "../utils/authorization.js";
 
 // GET /messages/:roomId - Fetch all messages for a room
 export const getMessages = async (req, res) => {
@@ -19,7 +24,7 @@ export const getMessages = async (req, res) => {
     }
 
     // Verify user is a participant of the room
-    if (!room.participants.includes(userId)) {
+    if (!isRoomParticipant(room, userId)) {
       return res.status(403).json({ message: "You are not a participant of this room" });
     }
 
@@ -57,17 +62,14 @@ export const sendMessage = async (req, res) => {
       return res.status(404).json({ message: "Room not found" });
     }
 
-    // Determine the other participant
-    const receiverId = room.participants.find(id => id.toString() !== senderId);
+    const receiverId = getOtherParticipantId(room, senderId);
+    if (!receiverId) {
+      return res.status(403).json({ message: "You are not a participant of this room" });
+    }
 
-    // Check if users are still friends
-    const friendship = await Friendship.findOne({
-      status: "accepted",
-      $or: [
-        { requester: senderId, recipient: receiverId },
-        { requester: receiverId, recipient: senderId }
-      ]
-    });
+    const friendship = await Friendship.findOne(
+      acceptedFriendshipQuery(senderId, receiverId)
+    );
 
     if (!friendship) {
       return res.status(403).json({ message: "You are not friends anymore" });

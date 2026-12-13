@@ -11,7 +11,6 @@ import {
 } from "lucide-react";
 import axios from "../api/axios";
 import login_image from "../assets/login_illustration.jpg";
-import socket from "../socket/index.js";
 
 const Signup = () => {
   const [formData, setFormData] = useState({
@@ -77,7 +76,11 @@ const Signup = () => {
     }
 
     try {
-      const { confirmPassword, ...payload } = formData;
+      const payload = {
+        name: formData.name,
+        email: formData.email,
+        password: formData.password,
+      };
 
       // Step 1: Call /send-otp
       await axios.post("/auth/send-otp", payload);

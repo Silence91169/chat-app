@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Search,
@@ -73,9 +73,9 @@ const ChatSection = ({ selectedRoom, onRoomLoaded }) => {
   }, []);
 
   // Scroll to bottom
-  const scrollToBottom = () => {
+  const scrollToBottom = useCallback(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
+  }, []);
 
   // Load chat rooms and ensure socket is connected
   useEffect(() => {
@@ -136,38 +136,7 @@ const ChatSection = ({ selectedRoom, onRoomLoaded }) => {
     };
   }, []);
 
-  // Handle selectedRoom prop from Friends page
-  useEffect(() => {
-    if (selectedRoom && selectedRoom._id) {
-      // Check if room exists in the list
-      const existingRoom = rooms.find(r => r._id === selectedRoom._id);
-      
-      if (existingRoom) {
-        if (activeRoom?._id !== existingRoom._id) {
-          loadMessages(existingRoom);
-        }
-      } else {
-        setRooms(prev => {
-          const alreadyExists = prev.some(r => r._id === selectedRoom._id);
-          if (alreadyExists) {
-            return prev;
-          }
-          return [selectedRoom, ...prev];
-        });
-        
-        // Load messages for the new room
-        if (activeRoom?._id !== selectedRoom._id) {
-          loadMessages(selectedRoom);
-        }
-      }
-      
-      if (onRoomLoaded) {
-        onRoomLoaded();
-      }
-    }
-  }, [selectedRoom?._id]); 
-
-  const loadMessages = async (room) => {
+  const loadMessages = useCallback(async (room) => {
     if (!room || !room._id) {
       console.error("Invalid room:", room);
       return;
@@ -219,7 +188,28 @@ const ChatSection = ({ selectedRoom, onRoomLoaded }) => {
       setMessages([]);
       setLoadingMessages(false);
     }
-  };
+  }, [scrollToBottom, user?._id]);
+
+  // Handle selectedRoom prop from Friends page
+  useEffect(() => {
+    if (selectedRoom && selectedRoom._id) {
+      const existingRoom = rooms.find(r => r._id === selectedRoom._id);
+      const roomToLoad = existingRoom || selectedRoom;
+
+      if (!existingRoom) {
+        setRooms(prev => {
+          const alreadyExists = prev.some(r => r._id === selectedRoom._id);
+          return alreadyExists ? prev : [selectedRoom, ...prev];
+        });
+      }
+
+      if (activeRoom?._id !== roomToLoad._id) {
+        loadMessages(roomToLoad);
+      }
+
+      onRoomLoaded?.();
+    }
+  }, [activeRoom?._id, loadMessages, onRoomLoaded, rooms, selectedRoom]);
 
   useEffect(() => {
     
@@ -295,7 +285,7 @@ const ChatSection = ({ selectedRoom, onRoomLoaded }) => {
       socket.off("receive-message", handleReceiveMessage);
       socket.off("message:unsent", handleMessageUnsent);
     };
-  }, [activeRoom, user?._id]);
+  }, [activeRoom, scrollToBottom, user?._id]);
 
   // Send message
   const sendMessage = async () => {
@@ -312,7 +302,7 @@ const ChatSection = ({ selectedRoom, onRoomLoaded }) => {
     setMessageText("");
 
     try {
-      const response = await api.post("/messages", {
+      await api.post("/messages", {
         roomId: activeRoom._id,
         text: textToSend,
       });
@@ -337,12 +327,6 @@ const ChatSection = ({ selectedRoom, onRoomLoaded }) => {
   const handleUnsendMessage = async (messageId) => {
     try {
       await api.put(`/messages/unsend/${messageId}`);
-      
-    
-      socket.emit("message:unsend", { 
-        messageId, 
-        roomId: activeRoom._id 
-      });
 
       // Update local state
       setMessages((prev) => 

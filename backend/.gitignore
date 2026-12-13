@@ -1,5 +1,6 @@
 .env
 node_modules/
+uploads/
 
 # macOS system files
 .DS_Store

@@ -1,6 +1,10 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import { createHash } from "crypto";
 import User from "../model/user.model.js";
+
+export const hashRefreshToken = (token) =>
+  createHash("sha256").update(token).digest("hex");
 
 // Generate access and refresh tokens
 const generateTokens = (userId) => {
@@ -25,7 +29,8 @@ export { generateTokens };
 // LOGIN
 export const login = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const email = req.body.email?.trim().toLowerCase();
+    const { password } = req.body;
 
     if (!email || !password) {
       return res
@@ -43,7 +48,7 @@ export const login = async (req, res) => {
 
     const { accessToken, refreshToken } = generateTokens(user._id);
 
-    user.refreshToken = refreshToken;
+    user.refreshToken = hashRefreshToken(refreshToken);
     await user.save();
 
     const cookieOptions = {
@@ -80,7 +85,7 @@ export const refreshAccessToken = async (req, res) => {
 
 
     // Then check if it exists in DB
-    const user = await User.findOne({ refreshToken });
+    const user = await User.findOne({ refreshToken: hashRefreshToken(refreshToken) });
     if (!user || user._id.toString() !== decoded.id) {
 
       return res.status(403).json({ message: "Invalid refresh token" });
@@ -91,7 +96,7 @@ export const refreshAccessToken = async (req, res) => {
     );
 
     // Rotate refresh token
-    user.refreshToken = newRefreshToken;
+    user.refreshToken = hashRefreshToken(newRefreshToken);
     await user.save();
 
     res.cookie("refreshToken", newRefreshToken, {
@@ -115,7 +120,7 @@ export const logout = async (req, res) => {
     const refreshToken = req.cookies.refreshToken;
     if (!refreshToken) return res.sendStatus(204);
 
-    const user = await User.findOne({ refreshToken });
+    const user = await User.findOne({ refreshToken: hashRefreshToken(refreshToken) });
     if (user) {
       user.refreshToken = null;
       await user.save();

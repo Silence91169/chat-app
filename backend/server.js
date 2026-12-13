@@ -11,6 +11,7 @@ import friendRoutes from "./routes/friend.routes.js";
 import messagesRoutes from "./routes/messages.routes.js";
 import roomsRoutes from "./routes/room.routes.js";
 import profileRoutes from "./routes/profile.routes.js";
+import multer from "multer";
 
 
 dotenv.config();
@@ -21,18 +22,19 @@ const server = http.createServer(app);
 
 const PORT = process.env.PORT || 5000;
 const MONGO_URI = process.env.MONGO_URI;
+const allowedOrigins = [process.env.FRONTEND_URL, "http://localhost:5173"].filter(Boolean);
 
 // Middleware
 app.use(
   cors({
-    origin: [process.env.FRONTEND_URL, "http://localhost:5173"],
+    origin: allowedOrigins,
     methods: ["GET", "POST", "PUT", "DELETE"],
     credentials: true,
   })
 );
 
 app.use(cookieParser());
-app.use(express.json());
+app.use(express.json({ limit: "100kb" }));
 
 async function startServer() {
   try {
@@ -67,5 +69,22 @@ app.use("/api/friends", friendRoutes);
 app.use("/api/messages", messagesRoutes);
 app.use("/api/rooms", roomsRoutes);
 app.use("/api/profile", profileRoutes);
+
+app.use((error, req, res, next) => {
+  if (error instanceof multer.MulterError) {
+    const message = error.code === "LIMIT_FILE_SIZE"
+      ? "Avatar must be 5 MB or smaller"
+      : "Only one JPEG, PNG, or WebP avatar is allowed";
+    return res.status(400).json({ message });
+  }
+
+  return next(error);
+});
+
+app.use((error, req, res, next) => {
+  console.error("Unhandled request error:", error);
+  if (res.headersSent) return next(error);
+  return res.status(500).json({ message: "Internal server error" });
+});
 
 startServer();
