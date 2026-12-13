@@ -10,7 +10,7 @@ const onlineUsers = new Map();
 export default async function socketHandler(server) {
   const io = new Server(server, {
     cors: {
-      origin: [process.env.FRONTEND_URL, "http://localhost:5173"],
+      origin: [process.env.FRONTEND_URL, "http://localhost:5173"].filter(Boolean),
       methods: ["GET", "POST"],
       credentials: true,
     },

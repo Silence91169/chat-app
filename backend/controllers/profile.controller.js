@@ -1,14 +1,18 @@
 import User from "../model/user.model.js";
 import { uploadImage } from "../utils/uploadImage.js";
 import bcrypt from "bcryptjs";
+import { unlink } from "fs/promises";
 
 export const updateAvatar = async (req, res) => {
+  let temporaryFilePath;
+
   try {
     const userId = req.user.id;
 
     if (!req.file) {
       return res.status(400).json({ message: "No file uploaded" });
     }
+    temporaryFilePath = req.file.path;
 
     // Upload image to Cloudinary
     const uploadResult = await uploadImage(req.file.path);
@@ -28,6 +32,12 @@ export const updateAvatar = async (req, res) => {
   } catch (error) {
     console.error("Avatar upload error:", error);
     res.status(500).json({ message: "Avatar upload failed" });
+  } finally {
+    if (temporaryFilePath) {
+      await unlink(temporaryFilePath).catch((error) => {
+        console.error("Failed to remove temporary avatar:", error);
+      });
+    }
   }
 };
 

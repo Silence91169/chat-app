@@ -4,8 +4,10 @@ export const getAllUsers = async (req, res) => {
   try {
     const currentUserId = req.user.id;
 
-    const limit = parseInt(req.query.limit) || 10;
-    const page = parseInt(req.query.page) || 1; 
+    const requestedLimit = Number.parseInt(req.query.limit, 10);
+    const requestedPage = Number.parseInt(req.query.page, 10);
+    const limit = Math.min(Math.max(requestedLimit || 10, 1), 100);
+    const page = Math.max(requestedPage || 1, 1);
     const skip = (page - 1) * limit;
 
     const totalUsers = await User.countDocuments({
@@ -34,7 +36,6 @@ export const getAllUsers = async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Failed to fetch users",
-      error: error.message,
     });
   }
 };

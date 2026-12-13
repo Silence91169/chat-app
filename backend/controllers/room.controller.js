@@ -1,5 +1,7 @@
 import Room from "../model/rooms.model.js";
+import Friendship from "../model/friend.model.js";
 import createOrGetRoom from "../utils/createOrGetRoom.js";
+import { acceptedFriendshipQuery } from "../utils/authorization.js";
 
 export const getMyRooms = async (req, res) => {
   try {
@@ -39,7 +41,17 @@ export const getOrCreateRoom = async (req, res) => {
       return res.status(400).json({ success: false, message: "Friend ID is required" });
     }
 
-    // Use the existing utility function to get or create room
+    if (userId === friendId) {
+      return res.status(400).json({ success: false, message: "Cannot create a room with yourself" });
+    }
+
+    const friendship = await Friendship.findOne(
+      acceptedFriendshipQuery(userId, friendId)
+    );
+    if (!friendship) {
+      return res.status(403).json({ success: false, message: "An accepted friendship is required" });
+    }
+
     const room = await createOrGetRoom(userId, friendId);
 
     // Populate the participants
@@ -63,10 +75,18 @@ export const markRoomAsRead = async (req, res) => {
     const userId = req.user.id;
     const { roomId } = req.params;
 
-    // Reset unread count for this user in this room
-    await Room.findByIdAndUpdate(roomId, {
-      [`unreadCount.${userId}`]: 0
-    });
+    const room = await Room.findOneAndUpdate(
+      { _id: roomId, participants: userId },
+      { [`unreadCount.${userId}`]: 0 },
+      { new: true }
+    );
+
+    if (!room) {
+      return res.status(404).json({
+        success: false,
+        message: "Room not found or access denied",
+      });
+    }
 
     return res.status(200).json({
       success: true,
