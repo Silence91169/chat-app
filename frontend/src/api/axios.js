@@ -1,9 +1,10 @@
+import { apiOrigin } from "./origin.js";
 import axios from "axios";
 import socket from "../socket/index.js";
 
 // Create axios instance with defaults
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL + '/api',
+  baseURL: apiOrigin + '/api',
   withCredentials: true,
   headers: {
     "Content-Type": "application/json",
@@ -58,10 +59,9 @@ api.interceptors.response.use(
 
     try {
       // console.log("🔄 Attempting to refresh access token...");
-      // console.log("Refresh URL:", `${import.meta.env.VITE_API_URL}/api/auth/refresh-token`);
 
       const { data } = await axios.post(
-        `${import.meta.env.VITE_API_URL}/api/auth/refresh-token`,
+        `${apiOrigin}/api/auth/refresh-token`,
         {},
         { withCredentials: true }
       );

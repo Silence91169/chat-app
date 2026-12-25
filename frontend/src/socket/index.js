@@ -1,6 +1,7 @@
+import { apiOrigin } from "../api/origin.js";
 import { io } from "socket.io-client";
 
-const socket = io(import.meta.env.VITE_API_URL, {
+const socket = io(apiOrigin, {
   autoConnect: false,
   transports: ["websocket"],
   withCredentials: true,

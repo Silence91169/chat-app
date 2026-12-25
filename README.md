@@ -79,7 +79,7 @@ npm ci
 npm run dev
 ```
 
-The default frontend expects the API at `http://localhost:5000`. Update `PORT` or `VITE_API_URL` together if you use a different port.
+Development defaults to `http://localhost:5000`. Production defaults to the origin serving the frontend. For a separate API host, set `VITE_API_URL` to its origin before building. HTTP requests, token refresh and Socket.IO share that setting.
 
 ### Backend environment
 
