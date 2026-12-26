@@ -7,12 +7,10 @@ A full-stack, one-to-one chat application built with React, Express, MongoDB, an
 
 ## Service status
 
-Status was checked on 13 December 2026; it is operational evidence, not an uptime guarantee.
+The [React frontend](https://chat91169.vercel.app/) proxies HTTP requests under `/api` to the [Render backend](https://silence91169-chat-api.onrender.com/health/live). Socket.IO connects directly to Render.
 
-| Service | URL | Observed result |
-| --- | --- | --- |
-| React frontend | [chat91169.vercel.app](https://chat91169.vercel.app/) | HTTP 200 |
-| Express API | [chat-app-api-59jt.onrender.com](https://chat-app-api-59jt.onrender.com/) | No response within 20 seconds; deployment needs investigation |
+- [Liveness](https://silence91169-chat-api.onrender.com/health/live) checks whether the process responds.
+- [Readiness](https://silence91169-chat-api.onrender.com/health/ready) returns 503 until MongoDB and both signing keys are available. Email and avatar flags indicate configuration only. Test delivery and uploads separately.
 
 ## Architecture
 
@@ -79,7 +77,7 @@ npm ci
 npm run dev
 ```
 
-Development defaults to `http://localhost:5000`. Production defaults to the origin serving the frontend. For a separate API host, set `VITE_API_URL` to its origin before building. HTTP requests, token refresh and Socket.IO share that setting.
+Development defaults to `http://localhost:5000`. Production defaults to the origin serving the frontend. For a separate API host, set `VITE_API_URL` to its origin before building. The hosted site uses the HTTP proxy and direct WebSocket origin described above.
 
 ### Backend environment
 
@@ -133,7 +131,7 @@ All routes except authentication require `Authorization: Bearer <access-token>`.
 
 - Online-user state is process-local, so horizontal scaling needs a shared Socket.IO adapter such as Redis.
 - The current refresh-token model supports one active session per account.
-- The backend deployment was unresponsive during the latest verification and needs hosting-log access to diagnose.
+- The free Render instance can take time to wake after inactivity.
 - Automated coverage currently focuses on security-critical pure and realtime logic; MongoDB integration and browser flows are not yet covered.
 
 ## Attribution

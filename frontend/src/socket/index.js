@@ -1,7 +1,7 @@
-import { apiOrigin } from "../api/origin.js";
+import { socketOrigin } from "../api/origin.js";
 import { io } from "socket.io-client";
 
-const socket = io(apiOrigin, {
+const socket = io(socketOrigin, {
   autoConnect: false,
   transports: ["websocket"],
   withCredentials: true,
