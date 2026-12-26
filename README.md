@@ -139,3 +139,11 @@ All routes except authentication require `Authorization: Bearer <access-token>`.
 Originally built and maintained by [Shitanshu Singh (@Silence91169)](https://github.com/Silence91169). The Git history also preserves commits attributed to Raj Singh. Contributions should retain original authorship and be submitted through pull requests.
 
 Licensed under the [ISC License](LICENSE).
+
+### Google and Apple sign-in
+
+Set the following public client IDs on the backend. Leave an ID empty to hide that provider. The UI fetches enabled providers from `/api/auth/social` with a short-lived browser challenge. Existing accounts retain their original sign-in method. A matching email alone never links accounts.
+
+- For Google Identity Services, register a Web client and add `https://chat91169.vercel.app` under authorized JavaScript origins. Set `GOOGLE_CLIENT_ID` to its client ID. Local testing also needs `http://localhost:5173`.
+- For Sign in with Apple, link a Services ID to a Sign in with Apple enabled primary App ID. Register `chat91169.vercel.app` and the return URL `https://chat91169.vercel.app/login`. Set `APPLE_CLIENT_ID` to the Services ID. Apple web login requires HTTPS.
+- Redeploy the backend, then test a fresh account, repeat login, cancellation, logout and an email collision in a private window. No OAuth secrets belong in the browser or repository.

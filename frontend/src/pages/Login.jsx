@@ -1,3 +1,4 @@
+import SocialLogin from "../components/SocialLogin";
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, Mail, Lock, MessageCircle, Loader2 } from 'lucide-react';
@@ -59,6 +60,7 @@ const Login = () => {
           </div>
 
           <div className="bg-white rounded-2xl shadow-xl p-8 border border-gray-100">
+            <SocialLogin />
             <form onSubmit={handleSubmit} className="space-y-6">
 
               {error && (
@@ -106,6 +108,7 @@ const Login = () => {
                   />
                   <button
                     type="button"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
                     onClick={() => setShowPassword(!showPassword)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-[#66342b] hover:text-[#3d3636]"
                   >

@@ -1,3 +1,4 @@
+import SocialLogin from "../components/SocialLogin";
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -33,23 +34,6 @@ const Signup = () => {
     }
   }, [navigate]);
 
-  // Allowed email domains (trusted providers only)
-  const allowedDomains = [
-    "gmail.com",
-    "googlemail.com",
-    "outlook.com",
-    "hotmail.com",
-    "live.com",
-    "yahoo.com",
-    "icloud.com",
-    "me.com",
-  ];
-
-  const validateEmailDomain = (email) => {
-    const domain = email.split("@")[1]?.toLowerCase();
-    return allowedDomains.includes(domain);
-  };
-
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
     setError("");
@@ -66,15 +50,6 @@ const Signup = () => {
       return;
     }
 
-    // Validate email domain
-    if (!validateEmailDomain(formData.email)) {
-      setError(
-        "Please use a valid email from trusted providers (Gmail, Outlook, Yahoo, etc.). Temporary emails are not allowed."
-      );
-      setLoading(false);
-      return;
-    }
-
     try {
       const payload = {
         name: formData.name,
@@ -83,11 +58,11 @@ const Signup = () => {
       };
 
       // Step 1: Call /send-otp
-      await axios.post("/auth/send-otp", payload);
+      const { data } = await axios.post("/auth/send-otp", payload);
 
       // Step 2: Navigate to OTP page with email
       navigate("/verify-otp", {
-        state: { email: formData.email },
+        state: { email: formData.email, signupId: data.signupId },
       });
     } catch (err) {
       setError(
@@ -117,6 +92,7 @@ const Signup = () => {
 
           {/* Form */}
           <div className="bg-white rounded-2xl shadow-xl p-8 border border-gray-100">
+            <SocialLogin />
             <form onSubmit={handleSubmit} className="space-y-5">
               {error && (
                 <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
@@ -184,6 +160,7 @@ const Signup = () => {
                   />
                   <button
                     type="button"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
                     onClick={() => setShowPassword(!showPassword)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-[#66342b]"
                   >

@@ -8,7 +8,7 @@ export const sendOTPEmail = async (email, otp) => {
     return { success: false, error: "Missing BREVO_API_KEY" };
   }
 
-  console.log(`📧 Attempting to send OTP to: ${email}`);
+
 
   try {
     const response = await fetch("https://api.brevo.com/v3/smtp/email", {
@@ -90,12 +90,12 @@ export const sendOTPEmail = async (email, otp) => {
     if (!response.ok) {
       console.error("Brevo send error:", {
         status: response.status,
-        body: data,
+
       });
       return { success: false, error: data?.message || "Brevo send failed" };
     }
 
-    console.log("OTP email sent successfully:", data);
+
     return { success: true, data };
 
   } catch (err) {

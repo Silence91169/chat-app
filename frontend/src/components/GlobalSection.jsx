@@ -198,11 +198,11 @@ const GlobalSection = () => {
   const onlineCount = allUsers.filter(user => isUserOnline(user._id)).length;
 
   return (
-    <div className="flex-1 flex flex-col h-screen bg-[#fefefe] relative">
+    <div className="flex-1 flex flex-col h-full bg-[#fefefe] relative">
         
         {/* Header */}
         <div className="bg-gradient-to-r from-primary to-accent-secondary px-8 py-6 shadow-xl">
-          <div className="flex items-center justify-between mb-5">
+          <div className="flex flex-wrap gap-2 items-center justify-between mb-5">
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center shadow-lg border border-white/30">
                 <Globe className="w-6 h-6 text-white" strokeWidth={2.5} />
@@ -235,7 +235,7 @@ const GlobalSection = () => {
         </div>
 
         {/* Users Grid */}
-        <div className="flex-1 overflow-y-auto bg-gradient-to-br from-gray-50 to-gray-100 p-8 pb-28">
+        <div className="flex-1 overflow-y-auto bg-gradient-to-br from-gray-50 to-gray-100 p-3 md:p-8 pb-44 md:pb-28">
           <div className="max-w-7xl mx-auto">
             
             {loading ? (
@@ -333,8 +333,8 @@ const GlobalSection = () => {
         {/* Pagination Controls - Sticky at Bottom of Global Section */}
         {!loading && !error && allUsers.length > 0 && (
           <div className="absolute bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md shadow-[0_-4px_12px_rgba(0,0,0,0.08)] border-t border-gray-200">
-            <div className="max-w-7xl mx-auto px-8 py-4">
-              <div className="flex items-center justify-between">
+            <div className="max-w-7xl mx-auto px-3 md:px-8 py-4">
+              <div className="flex flex-wrap gap-2 items-center justify-between">
                 {/* Users Per Page Selector */}
                 <div className="flex items-center gap-2">
                   <span className="text-gray-600 text-sm">Show:</span>

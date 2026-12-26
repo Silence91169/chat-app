@@ -234,7 +234,7 @@ const ProfileSettings = () => {
             </div>
           </div>
 
-          {/* Password Section */}
+          {user?.provider ? <p>Sign-in is managed by {user.provider === "apple" ? "Apple" : "Google"}.</p> : (
           <div className="flex flex-col md:flex-row items-start gap-4 rounded-lg border border-gray-200 p-5">
             <div className="flex-1">
               <h2 className="text-text-primary-dark text-base font-bold">Password</h2>
@@ -293,6 +293,7 @@ const ProfileSettings = () => {
               </button>
             </div>
           </div>
+        )}
         </div>
 
         {/* Buttons */}

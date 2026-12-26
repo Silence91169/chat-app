@@ -12,6 +12,7 @@ import socket from "../socket/index";
 const ChatSection = ({ selectedRoom, onRoomLoaded }) => {
   const navigate = useNavigate();
   const [rooms, setRooms] = useState([]);
+  const currentRoom = useRef(null);
   const [activeRoom, setActiveRoom] = useState(null);
   const [messages, setMessages] = useState([]);
   const [messageText, setMessageText] = useState("");
@@ -85,7 +86,7 @@ const ChatSection = ({ selectedRoom, onRoomLoaded }) => {
         // console.log("Rooms loaded:", res.data.rooms);
         setRooms(res.data.rooms);
       } catch (error) {
-        console.error("Error fetching rooms:", error);
+        toast.error(error.response?.data?.message || "Failed to load chats.", {id:"rooms"});
       }
     };
     
@@ -142,7 +143,11 @@ const ChatSection = ({ selectedRoom, onRoomLoaded }) => {
       return;
     }
 
+    currentRoom.current = room._id;
     setActiveRoom(room);
+    setAreFriends(false);
+    setMessages([]);
+    setMessageText("");
     setLoadingMessages(true);
 
     if (socket.connected) {
@@ -155,6 +160,7 @@ const ChatSection = ({ selectedRoom, onRoomLoaded }) => {
       
       const messagesData = res.data.messages || [];
       
+      if (currentRoom.current !== room._id) return;
       setMessages(messagesData);
       setLoadingMessages(false);
       
@@ -175,8 +181,10 @@ const ChatSection = ({ selectedRoom, onRoomLoaded }) => {
       if (otherParticipant) {
         try {
           const friendshipRes = await api.get(`/friends/status/${otherParticipant._id}`);
+          if (currentRoom.current !== room._id) return;
           setAreFriends(friendshipRes.data.areFriends);
         } catch (err) {
+          if (currentRoom.current !== room._id) return;
           console.error("Error checking friendship status:", err);
           setAreFriends(false);
         }
@@ -184,7 +192,8 @@ const ChatSection = ({ selectedRoom, onRoomLoaded }) => {
       
       setTimeout(() => scrollToBottom(), 100);
     } catch (error) {
-      console.error("Error loading messages:", error);
+      if (currentRoom.current !== room._id) return;
+      toast.error(error.response?.data?.message || "Failed to load messages.");
       setMessages([]);
       setLoadingMessages(false);
     }
@@ -219,7 +228,7 @@ const ChatSection = ({ selectedRoom, onRoomLoaded }) => {
       if (isActiveRoom) {
         setMessages((prev) => {
 
-          return [...prev, msg];
+          return prev.some(m => m._id === msg._id) ? prev : [...prev, msg];
         });
         setTimeout(() => scrollToBottom(), 100);
       } else {
@@ -234,7 +243,7 @@ const ChatSection = ({ selectedRoom, onRoomLoaded }) => {
           ...updatedRoom,
           lastMessage: { text: msg.text, createdAt: msg.createdAt },
 
-          unreadCount: (!isActiveRoom && msg.sender !== user?._id) 
+          unreadCount: (!isActiveRoom && (msg.sender?._id || msg.sender) !== user?._id)
             ? (updatedRoom.unreadCount || 0) + 1 
             : updatedRoom.unreadCount || 0
         };
@@ -253,7 +262,7 @@ const ChatSection = ({ selectedRoom, onRoomLoaded }) => {
       }
       
       // Update unread count if not in active room
-      if (!isActiveRoom && msg.sender !== user?._id) {
+      if (!isActiveRoom && (msg.sender?._id || msg.sender) !== user?._id) {
         setRooms((prev) => 
           prev.map(room => 
             room._id === msg.roomId 
@@ -302,12 +311,16 @@ const ChatSection = ({ selectedRoom, onRoomLoaded }) => {
     setMessageText("");
 
     try {
-      await api.post("/messages", {
+      const response = await api.post("/messages", {
         roomId: activeRoom._id,
         text: textToSend,
       });
 
-      // console.log("Message sent:", response.data);
+      const saved = response.data.data;
+      if (currentRoom.current === saved.roomId) {
+        setMessages(prev => prev.some(m => m._id === saved._id) ? prev : [...prev, saved]);
+        scrollToBottom();
+      }
     } catch (error) {
       console.error("Error sending message:", error);
       
@@ -319,7 +332,7 @@ const ChatSection = ({ selectedRoom, onRoomLoaded }) => {
         toast.error("Failed to send message. Please try again.");
       }
       
-      setMessageText(textToSend);
+      if (currentRoom.current === activeRoom._id) setMessageText(prev => prev || textToSend);
     }
   };
 
@@ -337,7 +350,7 @@ const ChatSection = ({ selectedRoom, onRoomLoaded }) => {
         )
       );
     } catch (error) {
-      console.error("Error unsending message:", error);
+      toast.error(error.response?.data?.message || "Could not unsend. Try again.");
     }
   };
 
@@ -416,31 +429,7 @@ const ChatSection = ({ selectedRoom, onRoomLoaded }) => {
             </button>
           </div>
           
-          <details className="mt-6 text-left bg-gray-100 p-4 rounded-lg">
-            <summary className="cursor-pointer text-xs text-gray-500 font-medium">
-              🔍 Technical Details
-            </summary>
-            <div className="text-xs mt-3 space-y-2">
-              <div>
-                <strong>User in localStorage:</strong>
-                <pre className="bg-white p-2 rounded mt-1 overflow-auto text-[10px]">
-{localStorage.getItem("user") || "null"}
-                </pre>
-              </div>
-              <div>
-                <strong>Parsed user object:</strong>
-                <pre className="bg-white p-2 rounded mt-1 overflow-auto text-[10px]">
-{JSON.stringify(user, null, 2)}
-                </pre>
-              </div>
-              <div>
-                <strong>Error:</strong>
-                <p className="bg-white p-2 rounded mt-1">
-                  {userError ? "User validation failed - missing required fields (_id, name, or email)" : "User object is null"}
-                </p>
-              </div>
-            </div>
-          </details>
+
         </div>
       </div>
     );
@@ -449,9 +438,9 @@ const ChatSection = ({ selectedRoom, onRoomLoaded }) => {
   const filteredAndSortedRooms = getFilteredAndSortedRooms();
 
   return (
-    <main className="flex-1 grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] h-screen overflow-hidden bg-gray-50">
+    <main className="flex-1 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] h-full overflow-hidden bg-gray-50">
 
-      <div className="flex flex-col bg-white border-r border-gray-200 h-screen overflow-hidden">
+      <div className={`${activeRoom ? "hidden lg:flex" : "flex"} flex-col bg-white border-r border-gray-200 h-full overflow-hidden`}>
         
         <div className="p-6">
           <h1 className="text-4xl font-black">Chats</h1>
@@ -582,7 +571,7 @@ const ChatSection = ({ selectedRoom, onRoomLoaded }) => {
         </div>
       </div>
 
-      <div className="flex flex-col bg-gray-50 h-full overflow-hidden relative">
+      <div className={`${activeRoom ? "flex" : "hidden lg:flex"} flex-col bg-gray-50 h-full overflow-hidden relative`}>
 
         {/* TOP BAR */}
         {activeRoom && (() => {
@@ -612,6 +601,10 @@ const ChatSection = ({ selectedRoom, onRoomLoaded }) => {
           return (
             <div className="flex items-center justify-between px-6 py-4 bg-white border-b-2 border-gray-100 shrink-0 shadow-sm">
               <div className="flex items-center gap-4">
+                <button className="lg:hidden p-2 text-sm font-bold" onClick={() => {
+                  currentRoom.current = null;
+                  setActiveRoom(null);
+                }}>← Chats</button>
                 {friend?.avatar ? (
                   <img
                     src={friend.avatar}
@@ -744,28 +737,11 @@ const ChatSection = ({ selectedRoom, onRoomLoaded }) => {
                       </div>
                       {isOwnMessage && !msg.isUnsent && (
                         <div className="relative mb-1">
-                          <button
-                            className="p-1 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded transition-all duration-200"
-                            title="Message options"
-                          >
-                            <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                              <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z" />
-                            </svg>
+                          <button type="button" aria-label="Unsend message"
+                            onClick={() => { if (window.confirm("Unsend this message for everyone?")) handleUnsendMessage(msg._id); }}
+                            className="p-2 text-xs text-gray-600 hover:text-red-600 hover:bg-red-50 rounded">
+                            Unsend
                           </button>
-                          {/* Dropdown menu */}
-                          <div className="absolute right-0 mt-1 opacity-0 invisible group-hover/message:opacity-100 group-hover/message:visible transition-all duration-200 z-10">
-                            <div className="bg-white rounded-lg shadow-lg border border-gray-200 py-1 min-w-[120px]">
-                              <button
-                                onClick={() => handleUnsendMessage(msg._id)}
-                                className="w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-red-50 flex items-center gap-2 transition-colors"
-                              >
-                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                </svg>
-                                Unsend
-                              </button>
-                            </div>
-                          </div>
                         </div>
                       )}
                     </div>
@@ -826,7 +802,7 @@ const ChatSection = ({ selectedRoom, onRoomLoaded }) => {
                     }
                   }}
                   rows={1}
-                  className="flex-1 bg-transparent outline-none text-gray-800 placeholder:text-gray-400 resize-none max-h-32 overflow-y-auto whitespace-pre-wrap leading-6"
+                  className="min-w-0 flex-1 bg-transparent outline-none text-gray-800 placeholder:text-gray-400 resize-none max-h-32 overflow-y-auto whitespace-pre-wrap leading-6"
                   style={{
                     minHeight: '24px',
                     height: '24px'

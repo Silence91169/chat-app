@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 
 const userSchema = new mongoose.Schema(
   {
+    socialSubject: { type: String, unique: true, sparse: true, select: false },
     name: {
       type: String,
       required: true,

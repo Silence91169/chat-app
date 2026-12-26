@@ -1,3 +1,4 @@
+import toast from "react-hot-toast";
 import React, { useState, useEffect } from "react";
 import { MessageCircle, Search, UserMinus, X } from "lucide-react";
 import api from "../api/axios";
@@ -148,7 +149,7 @@ const FriendsSection = ({ onOpenChat }) => {
       fetchPending();
       fetchFriends();
     } catch (err) {
-      console.error("Error accepting:", err);
+      toast.error(err.response?.data?.message || "Could not complete this action. Please retry.");
     }
   };
 
@@ -158,7 +159,7 @@ const FriendsSection = ({ onOpenChat }) => {
       fetchPending();
       fetchRejected();
     } catch (err) {
-      console.error("Error rejecting:", err);
+      toast.error(err.response?.data?.message || "Could not complete this action. Please retry.");
     }
   };
 
@@ -168,7 +169,7 @@ const FriendsSection = ({ onOpenChat }) => {
       await api.post("/friends/remove", { friendId });
       fetchFriends();
     } catch (err) {
-      console.error("Error removing friend:", err);
+      toast.error(err.response?.data?.message || "Could not complete this action. Please retry.");
     }
   };
 
@@ -177,7 +178,7 @@ const FriendsSection = ({ onOpenChat }) => {
       await api.post("/friends/cancel", { recipientId });
       fetchSentRequests();
     } catch (err) {
-      console.error("Error cancelling request:", err);
+      toast.error(err.response?.data?.message || "Could not complete this action. Please retry.");
     }
   };
 
@@ -193,18 +194,18 @@ const FriendsSection = ({ onOpenChat }) => {
         onOpenChat(room);
       }
     } catch (err) {
-      console.error("Error getting room:", err);
+      toast.error(err.response?.data?.message || "Could not complete this action. Please retry.");
     }
   };
 
   return (
-    <main className="flex-1 p-8 grid grid-cols-1 lg:grid-cols-3 gap-8 bg-background-light">
+    <main className="flex-1 p-3 md:p-8 grid grid-cols-1 lg:grid-cols-3 gap-8 bg-background-light">
 
-      <div className="lg:col-span-2 flex flex-col gap-6">
+      <div className="lg:col-span-2 min-w-0 flex flex-col gap-6">
         
         <h1 className="text-text-primary-dark text-4xl font-black">Friends</h1>
 
-        <div className="flex border-b border-gray-200 gap-8">
+        <div className="flex overflow-x-auto border-b border-gray-200 gap-5">
           
 
           <button

@@ -48,7 +48,7 @@ export const sendOtp = async (req, res) => {
     const otp = generateOTP();
     const hashedOtp = await bcrypt.hash(otp, 10);
 
-    await SignupOtp.create({
+    const pending = await SignupOtp.create({
       name,
       email,
       hashedPassword,
@@ -61,18 +61,44 @@ export const sendOtp = async (req, res) => {
     
     if (!emailResult.success) {
       // Clean up the OTP record if email fails
-      await SignupOtp.deleteOne({ email });
+      await SignupOtp.deleteOne({ _id: pending._id });
       console.error("Failed to send OTP email");
       return res.status(502).json({ message: "Failed to send OTP email. Please try again." });
     }
 
-    res.json({ message: "OTP sent to your email" });
+    res.json({ message: "OTP sent to your email", signupId: pending.id });
 
   } catch (error) {
     console.error("❌ Send OTP error:", error);
     res.status(500).json({ message: "Failed to send OTP" });
   }
 };
+
+export async function resendOtp(req, res) {
+  const { signupId, email } = req.body || {};
+  if (typeof signupId !== "string" || !/^[0-9a-f]{24}$/.test(signupId) || typeof email !== "string") {
+    return res.status(400).json({ message: "Start signup again." });
+  }
+  const now = Date.now();
+  const pending = await SignupOtp.findOne({ _id: signupId, email: email.trim().toLowerCase() });
+  if (!pending || pending.expiresAt.getTime() <= now) {
+    return res.status(410).json({ message: "This signup expired. Start again." });
+  }
+  const otp = generateOTP();
+  const updated = await SignupOtp.findOneAndUpdate(
+    { _id: pending._id, updatedAt: { $lte: new Date(now - OTP_RESEND_COOLDOWN_MS) },
+      expiresAt: { $gt: new Date(now) }, otp: pending.otp },
+    { otp: await bcrypt.hash(otp, 10), attempts: 0, expiresAt: new Date(now + OTP_TTL_MS) },
+    { new: true }
+  );
+  if (!updated) return res.status(429).json({ message: "Wait one minute between code requests." });
+  if (!(await sendOTPEmail(pending.email, otp)).success) {
+    await SignupOtp.updateOne({ _id: pending._id, otp: updated.otp },
+      { otp: pending.otp, attempts: pending.attempts, expiresAt: pending.expiresAt });
+    return res.status(502).json({ message: "Email failed. Your previous code is still valid until it expires." });
+  }
+  return res.json({ message: "New code sent. Use the latest email." });
+}
 
 export const verifyOtp = async (req, res) => {
   try {
@@ -109,6 +135,10 @@ export const verifyOtp = async (req, res) => {
       return res.status(400).json({ message: "Invalid or expired OTP" });
     }
 
+    const consumed = await SignupOtp.findOneAndDelete({
+      _id: signupData._id, otp: signupData.otp, expiresAt: { $gt: new Date() }
+    });
+    if (!consumed) return res.status(400).json({ message: "Invalid or expired OTP" });
     const newUser = await User.create({
       name: signupData.name,
       email: signupData.email,
@@ -119,8 +149,6 @@ export const verifyOtp = async (req, res) => {
 
     newUser.refreshToken = hashRefreshToken(refreshToken);
     await newUser.save();
-
-    await SignupOtp.deleteOne({ email });
 
     res.cookie("refreshToken", refreshToken, {
       httpOnly: true,

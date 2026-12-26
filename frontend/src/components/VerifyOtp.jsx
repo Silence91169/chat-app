@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { MessageCircle, Loader2, ShieldCheck } from "lucide-react";
 import axios from "../api/axios";
 import login_image from "../assets/login_illustration.jpg";
@@ -13,16 +13,31 @@ const VerifyOtp = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  const [notice, setNotice] = useState("");
+  const resend = async () => {
+    setLoading(true);
+    setError("");
+    setNotice("");
+    try {
+      const {data} = await axios.post("/auth/resend-otp", { email, signupId: location.state.signupId });
+      setOtp("");
+      setNotice(data.message);
+    } catch (err) {
+      setError(err.response?.data?.message || "Could not send a new code.");
+    } finally { setLoading(false); }
+  };
+
   if (!email) {
     return (
       <div className="flex items-center justify-center h-screen text-[#3d3636]">
-        <p className="text-lg">No email found. Go back to signup.</p>
+        <p className="text-lg">No email found. <Link className="underline" to="/signup">Go back to signup</Link></p>
       </div>
     );
   }
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setNotice("");
     setLoading(true);
     setError("");
 
@@ -112,9 +127,11 @@ const VerifyOtp = () => {
 
             <div className="mt-6 text-center text-sm text-[#3d3636]">
               Didn’t receive it?{" "}
-              <span className="text-[#FE795F] font-medium cursor-pointer">
+              <button type="button" disabled={loading} onClick={resend} className="text-[#FE795F] font-medium cursor-pointer">
                 Resend OTP
-              </span>
+              </button>
+              {notice && <p role="status">{notice}</p>}
+              <Link className="block underline mt-3" to="/signup">Restart signup</Link>
             </div>
           </div>
 

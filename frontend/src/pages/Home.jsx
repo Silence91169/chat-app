@@ -33,9 +33,9 @@ const Home = () => {
   };
 
   return (
-    <div className="flex h-screen bg-[#fefefe]">
+    <div className="flex flex-col lg:flex-row h-dvh bg-[#fefefe]">
       <ChatSidebar activeTab={activeTab} onTabChange={setActiveTab} />
-      <div className="flex-1">
+      <div className="flex-1 min-w-0 min-h-0 overflow-auto">
         {renderContent()}
       </div>
     </div>
