@@ -12,6 +12,8 @@ import messagesRoutes from "./routes/messages.routes.js";
 import roomsRoutes from "./routes/room.routes.js";
 import profileRoutes from "./routes/profile.routes.js";
 import multer from "multer";
+import mongoose from "mongoose";
+import { readiness } from "./utils/readiness.js";
 
 
 dotenv.config();
@@ -36,31 +38,35 @@ app.use(
 app.use(cookieParser());
 app.use(express.json({ limit: "100kb" }));
 
+const status = () => readiness(process.env, mongoose.connection.readyState === 1);
+const unavailable = { message: "Chat service is temporarily unavailable" };
+
+app.get("/health/live", (_req, res) => res.json({ live: true }));
+app.get("/health/ready", (_req, res) => {
+  const flags = status();
+  res.set("Cache-Control", "no-store").status(flags.chat ? 200 : 503).json(flags);
+});
+app.get("/", (_req, res) => {
+  if (!status().chat) return res.status(503).json(unavailable);
+  res.send("Server is alive");
+});
+
+app.use("/api", (_req, res, next) => {
+  if (!status().chat) return res.status(503).json(unavailable);
+  next();
+});
+
 async function startServer() {
-  try {
-
+  if (MONGO_URI && readiness(process.env, true).chat) {
     await connectDB(MONGO_URI);
-
     const { io, onlineUsers } = await socketHandler(server);
     app.set("io", io);
     app.set("onlineUsers", onlineUsers);
-
-    console.log("Socket.io initialized successfully");
-
-    // Start server
-    server.listen(PORT, () => {
-      console.log(`Server running on port ${PORT}`);
-      console.log(`Socket.io ready on port ${PORT}`);
-    });
-  } catch (error) {
-    console.error("Failed to start server:", error.message);
-    process.exit(1);
+  } else {
+    console.error("Chat disabled. Configure MONGO_URI and both token secrets.");
   }
+  server.listen(PORT, "0.0.0.0", () => console.log("Server listening on port", PORT));
 }
-
-app.get("/", (req, res) => {
-  res.send("Server is alive");
-});
 
 // Routes - registered BEFORE server starts
 app.use("/api/auth", authRoutes);
