@@ -91,9 +91,12 @@ export const sendMessage = async (req, res) => {
     room.lastMessage = {
       text: text || "📎 Attachment",
       sender: senderId,
-      createdAt: new Date(),
+      createdAt: message.createdAt,
     };
-    await room.save();
+    await Room.updateOne({ _id: roomId }, {
+      $set: { lastMessage: room.lastMessage },
+      $inc: { [`unreadCount.${receiverId}`]: 1 },
+    });
 
     // SEND REAL-TIME MESSAGE
     const io = req.app.get("io");
@@ -150,23 +153,14 @@ export const unsendMessage = async (req, res) => {
 
     // Update Room last message if needed
     const room = await Room.findById(message.roomId);
-    if (room?.lastMessage?.createdAt?.getTime() === message.createdAt.getTime()) {
+    const latest = await Message.findOne({ roomId: message.roomId }).sort({ createdAt: -1, _id: -1 });
+    const isLatest = latest?.id === message.id;
+    if (room && isLatest) {
 
-      const lastMsg = await Message.find({ roomId: message.roomId })
-        .sort({ createdAt: -1 })
-        .limit(1);
-
-      room.lastMessage = lastMsg[0]
-        ? {
-            text: lastMsg[0].isUnsent 
-              ? "This message was unsent"
-              : lastMsg[0].text || "📎 Attachment",
-            sender: lastMsg[0].sender,
-            createdAt: lastMsg[0].createdAt
-          }
-        : null;
-
-      await room.save();
+      await Room.updateOne(
+        { _id: room._id, "lastMessage.createdAt": room.lastMessage?.createdAt },
+        { $set: { "lastMessage.text": message.text } }
+      );
     }
 
     // Send via socket
@@ -174,6 +168,8 @@ export const unsendMessage = async (req, res) => {
     if (io) {
       io.to(message.roomId).emit("message:unsent", {
         messageId: message._id,
+        roomId: message.roomId,
+        isLatest,
         newText: "This message was unsent"
       });
     }

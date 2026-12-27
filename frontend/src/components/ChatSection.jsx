@@ -226,6 +226,9 @@ const ChatSection = ({ selectedRoom, onRoomLoaded }) => {
       const isActiveRoom = msg.roomId === activeRoom?._id;
       
       if (isActiveRoom) {
+        if ((msg.sender?._id || msg.sender) !== user?._id) {
+          api.post(`/rooms/${msg.roomId}/mark-read`).catch(() => toast.error("Could not update read status."));
+        }
         setMessages((prev) => {
 
           return prev.some(m => m._id === msg._id) ? prev : [...prev, msg];
@@ -253,27 +256,11 @@ const ChatSection = ({ selectedRoom, onRoomLoaded }) => {
       });
     };
 
-    const handleReceiveMessage = (msg) => {
-      const isActiveRoom = msg.roomId === activeRoom?._id;
-      
-      if (isActiveRoom) {
-        setMessages((prev) => [...prev, msg]);
-        setTimeout(() => scrollToBottom(), 100);
+    const handleMessageUnsent = ({ messageId, newText, roomId, isLatest }) => {
+      if (isLatest) {
+        setRooms(prev => prev.map(room => room._id === roomId
+          ? { ...room, lastMessage: { ...room.lastMessage, text: newText } } : room));
       }
-      
-      // Update unread count if not in active room
-      if (!isActiveRoom && (msg.sender?._id || msg.sender) !== user?._id) {
-        setRooms((prev) => 
-          prev.map(room => 
-            room._id === msg.roomId 
-              ? { ...room, unreadCount: (room.unreadCount || 0) + 1 }
-              : room
-          )
-        );
-      }
-    };
-
-    const handleMessageUnsent = ({ messageId, newText }) => {
       setMessages((prev) => 
         prev.map(msg => 
           msg._id === messageId 
@@ -285,13 +272,13 @@ const ChatSection = ({ selectedRoom, onRoomLoaded }) => {
     };
 
     socket.on("new-message", handleNewMessage);
-    socket.on("receive-message", handleReceiveMessage);
+    socket.on("receive-message", handleNewMessage);
     socket.on("message:unsent", handleMessageUnsent);
 
     return () => {
       // console.log("🔇 Removing socket listeners");
       socket.off("new-message", handleNewMessage);
-      socket.off("receive-message", handleReceiveMessage);
+      socket.off("receive-message", handleNewMessage);
       socket.off("message:unsent", handleMessageUnsent);
     };
   }, [activeRoom, scrollToBottom, user?._id]);
