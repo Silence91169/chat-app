@@ -1,3 +1,4 @@
+import { removeSmokeFixtures } from "./admin/removeSmokeFixtures.js";
 import express from "express";
 import dotenv from "dotenv";
 import cors from "cors";
@@ -59,6 +60,7 @@ app.use("/api", (_req, res, next) => {
 async function startServer() {
   if (MONGO_URI && readiness(process.env, true).chat) {
     await connectDB(MONGO_URI);
+    removeSmokeFixtures().catch(() => console.error("Smoke fixture removal incomplete"));
     const { io, onlineUsers } = await socketHandler(server);
     app.set("io", io);
     app.set("onlineUsers", onlineUsers);
