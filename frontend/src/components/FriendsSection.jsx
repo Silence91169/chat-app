@@ -284,9 +284,6 @@ const FriendsSection = ({ onOpenChat }) => {
                     <p className="text-text-primary-dark font-semibold">
                       {req.requester.name}
                     </p>
-                    <p className="text-text-secondary-dark text-sm">
-                      {req.requester.email}
-                    </p>
                   </div>
                 </div>
 
@@ -332,9 +329,6 @@ const FriendsSection = ({ onOpenChat }) => {
                   <div>
                     <p className="text-text-primary-dark font-semibold">
                       {req.recipient.name}
-                    </p>
-                    <p className="text-text-secondary-dark text-sm">
-                      {req.recipient.email}
                     </p>
                     <p className="text-xs text-orange-600 font-medium mt-1">Waiting for response...</p>
                   </div>
@@ -384,9 +378,6 @@ const FriendsSection = ({ onOpenChat }) => {
                   <div>
                     <p className="text-text-primary-dark font-semibold">
                       {friend.name}
-                    </p>
-                    <p className="text-text-secondary-dark text-sm">
-                      {friend.email}
                     </p>
                     <div className="flex items-center gap-1.5 mt-1">
                       <div className={`w-2 h-2 rounded-full ${
@@ -448,9 +439,6 @@ const FriendsSection = ({ onOpenChat }) => {
                   <div>
                     <p className="text-text-primary-dark font-semibold">
                       {req.requester?.name || 'Unknown'}
-                    </p>
-                    <p className="text-text-secondary-dark text-sm">
-                      {req.requester?.email || ''}
                     </p>
                     <p className="text-xs text-red-500">Rejected</p>
                   </div>

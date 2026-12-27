@@ -10,7 +10,7 @@ export const getMyRooms = async (req, res) => {
     const rooms = await Room.find({
       participants: userId
     })
-      .populate("participants", "name email avatar status lastSeen")
+      .populate("participants", "name avatar status lastSeen")
       .sort({ "lastMessage.createdAt": -1 });
 
     // Add unread count for current user to each room
@@ -56,7 +56,7 @@ export const getOrCreateRoom = async (req, res) => {
 
     // Populate the participants
     const populatedRoom = await Room.findById(room._id)
-      .populate("participants", "name email avatar status lastSeen");
+      .populate("participants", "name avatar status lastSeen");
 
     return res.status(200).json({
       success: true,

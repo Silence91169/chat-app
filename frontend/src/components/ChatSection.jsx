@@ -359,7 +359,6 @@ const ChatSection = ({ selectedRoom, onRoomLoaded }) => {
         const searchLower = searchQuery.toLowerCase();
         return (
           friend.name?.toLowerCase().includes(searchLower) ||
-          friend.email?.toLowerCase().includes(searchLower) ||
           room.lastMessage?.text?.toLowerCase().includes(searchLower)
         );
       });

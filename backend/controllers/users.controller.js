@@ -16,7 +16,7 @@ export const getAllUsers = async (req, res) => {
 
     const users = await User.find(
       { _id: { $ne: currentUserId } },
-      { password: 0, refreshToken: 0 }
+      { name: 1, avatar: 1, lastSeen: 1 }
     )
       .sort({ name: 1 })
       .skip(skip)

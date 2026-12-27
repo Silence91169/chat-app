@@ -118,8 +118,7 @@ const GlobalSection = () => {
 
   // Filter users based on search (client-side for current page)
   const filteredUsers = allUsers.filter(user => 
-    user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    user.email.toLowerCase().includes(searchQuery.toLowerCase())
+    user.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   // Handle page change
@@ -226,7 +225,7 @@ const GlobalSection = () => {
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
             <input
               type="text"
-              placeholder="Search by name or email..."
+              placeholder="Search by name..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-12 pr-4 py-3 rounded-xl bg-white border-2 border-transparent focus:border-white focus:outline-none focus:ring-2 focus:ring-white/20 transition-all text-gray-800 placeholder:text-gray-400 shadow-md font-medium"
@@ -298,7 +297,6 @@ const GlobalSection = () => {
                       <h3 className="font-bold text-gray-800 text-lg mb-1 text-center truncate w-full px-2">
                         {user.name}
                       </h3>
-                      <p className="text-sm text-gray-500 text-center truncate w-full px-2">{user.email}</p>
                     </div>
 
                     {/* Add Friend Button */}

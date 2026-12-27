@@ -125,7 +125,7 @@ export const getPendingRequests = async (req, res) => {
       recipient: userId,
       status: "pending",
     })
-      .populate("requester", "name email avatar status")
+      .populate("requester", "name avatar status")
       .sort({ createdAt: -1 });
 
     return res.json({ requests });
@@ -143,7 +143,7 @@ export const getSentRequests = async (req, res) => {
       requester: userId,
       status: "pending",
     })
-      .populate("recipient", "name email avatar status")
+      .populate("recipient", "name avatar status")
       .sort({ createdAt: -1 });
 
     return res.json({ requests });
@@ -172,17 +172,14 @@ export const getFriends = async (req, res) => {
     // Build search query
     let query = { _id: { $in: friendIds } };
     
-    // If search query is provided, search by name or email
-    if (search && search.trim() !== '') {
-      query.$or = [
-        { name: { $regex: search, $options: 'i' } },
-        { email: { $regex: search, $options: 'i' } }
-      ];
+    if (typeof search !== "string") return res.status(400).json({message: "Invalid search"});
+    if (search.trim()) {
+      query.name = { $regex: RegExp.escape(search.trim()), $options: "i" };
     }
 
     // Fetch all matching friend details
     const users = await User.find(query)
-      .select("name email avatar status lastSeen");
+      .select("name avatar status lastSeen");
 
     // If not searching, maintain the order from friendships and limit to 5
     let friends = users;
@@ -306,7 +303,7 @@ export const getRejectedRequests = async (req, res) => {
       recipient: userId,
       status: "rejected",
     })
-      .populate("requester", "name email avatar status")
+      .populate("requester", "name avatar status")
       .sort({ updatedAt: -1 });
 
     return res.json({ requests });

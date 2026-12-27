@@ -30,7 +30,7 @@ export const getMessages = async (req, res) => {
 
     // Fetch messages for the room, populate sender info
     const messages = await Message.find({ roomId })
-      .populate("sender", "name email avatar")
+      .populate("sender", "name avatar")
       .sort({ createdAt: 1 }); // Sort by oldest first
 
     return res.status(200).json({
@@ -85,7 +85,7 @@ export const sendMessage = async (req, res) => {
     });
 
     // Populate sender info for the response
-    await message.populate("sender", "name email avatar");
+    await message.populate("sender", "name avatar");
 
     // Update room's lastMessage
     room.lastMessage = {

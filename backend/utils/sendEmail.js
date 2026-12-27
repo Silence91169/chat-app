@@ -4,8 +4,8 @@ dotenv.config();
 export const sendOTPEmail = async (email, otp) => {
   const apiKey = process.env.BREVO_API_KEY;
 
-  if (!apiKey) {
-    return { success: false, error: "Missing BREVO_API_KEY" };
+  if (!apiKey || !process.env.EMAIL?.trim()) {
+    return { success: false, error: "Email sender is not configured" };
   }
 
 
