@@ -29,17 +29,18 @@ const options = () => ({
 
 export async function beginSocial(req, res) {
   res.set("Cache-Control", "no-store");
+  const emailSignup = Boolean(process.env.EMAIL?.trim() && process.env.BREVO_API_KEY?.trim());
   const clients = {};
   for (const [name, { key }] of Object.entries(providers)) {
     if (process.env[key]?.trim()) clients[name] = process.env[key].trim();
   }
-  if (!Object.keys(clients).length) return res.json({ clients });
+  if (!Object.keys(clients).length) return res.json({ clients, emailSignup });
   const nonce = random();
   const binding = random();
   const maxAge = 600000;
   await Challenge.create({ _id: binding + nonce, expires: new Date(Date.now() + maxAge) });
   res.cookie("loginBinding", binding, { ...options(), maxAge });
-  res.json({ clients, nonce });
+  res.json({ clients, emailSignup, nonce });
 }
 
 export async function verifyIdentity(token, provider, audience, nonce, keys = providers[provider]?.keys) {

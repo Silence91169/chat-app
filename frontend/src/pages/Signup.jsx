@@ -26,6 +26,7 @@ const Signup = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const navigate = useNavigate();
+  const [emailSignup, setEmailSignup] = useState(null);
 
   useEffect(() => {
     const accessToken = localStorage.getItem("accessToken");
@@ -92,8 +93,14 @@ const Signup = () => {
 
           {/* Form */}
           <div className="bg-white rounded-2xl shadow-xl p-8 border border-gray-100">
-            <SocialLogin />
-            <form onSubmit={handleSubmit} className="space-y-5">
+            <SocialLogin onEmailStatus={setEmailSignup} />
+            {emailSignup === null && <p role="status">Checking sign-up options…</p>}
+            {emailSignup === false && (
+              <p className="text-center text-sm text-gray-600" role="status">
+                Email signup is temporarily unavailable. Please try again later.
+              </p>
+            )}
+            {emailSignup && <form onSubmit={handleSubmit} className="space-y-5">
               {error && (
                 <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
                   {error}
@@ -214,7 +221,7 @@ const Signup = () => {
                   "Create Account"
                 )}
               </button>
-            </form>
+            </form>}
 
             <div className="mt-6 text-center text-sm text-[#3d3636]">
               Already have an account?{" "}

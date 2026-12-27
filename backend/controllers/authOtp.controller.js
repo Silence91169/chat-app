@@ -15,6 +15,9 @@ export const generateOTP = () => {
 
 
 export const sendOtp = async (req, res) => {
+  if (!process.env.EMAIL?.trim() || !process.env.BREVO_API_KEY?.trim()) {
+    return res.status(503).json({ message: "Email signup is temporarily unavailable. Please try again later." });
+  }
   try {
     const name = req.body.name?.trim();
     const email = req.body.email?.trim().toLowerCase();
