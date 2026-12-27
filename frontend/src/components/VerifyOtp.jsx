@@ -89,14 +89,14 @@ const VerifyOtp = () => {
 
               {/* OTP Input */}
               <div>
-                <label className="block text-sm font-medium text-[#3d3636] mb-2">
+                <label htmlFor="otp" className="block text-sm font-medium text-[#3d3636] mb-2">
                   Enter OTP
                 </label>
                 <div className="relative">
                   <ShieldCheck className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-[#66342b]" />
                   <input
                     type="text"
-                    maxLength={6}
+                    id="otp" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6}
                     value={otp}
                     onChange={(e) => setOtp(e.target.value)}
                     required

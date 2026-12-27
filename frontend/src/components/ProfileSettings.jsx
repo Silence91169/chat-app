@@ -30,6 +30,11 @@ const ProfileSettings = () => {
     const file = e.target.files[0];
     if (!file) return;
 
+    e.target.value = "";
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024) {
+      toast.error("Choose a JPEG, PNG or WebP image up to 5 MB.");
+      return;
+    }
     setSelectedFile(file);
 
     // Show preview immediately
@@ -42,6 +47,7 @@ const ProfileSettings = () => {
 
   // Handle save changes (upload avatar + update name)
   const handleSaveChanges = async () => {
+    if (!name.trim()) return toast.error("Enter a name before saving.");
     setUploading(true);
     try {
       let updatedUser = { ...user };
@@ -79,6 +85,7 @@ const ProfileSettings = () => {
         // Update localStorage
         localStorage.setItem('user', JSON.stringify(updatedUser));
         setUser(updatedUser);
+        setName(updatedUser.name);
         setSelectedFile(null);
         setPreviewUrl(null);
 
@@ -87,13 +94,12 @@ const ProfileSettings = () => {
 
         toast.success('Profile updated successfully!');
       } else {
-        toast.info('No changes to save');
+        toast('No changes to save');
       }
     } catch (error) {
       console.error('Error updating profile:', error);
       const errorMessage = error.response?.data?.message || 'Failed to update profile. Please try again.';
       toast.error(errorMessage);
-      setPreviewUrl(null);
     } finally {
       setUploading(false);
     }
@@ -101,6 +107,10 @@ const ProfileSettings = () => {
 
   // Handle cancel (reset changes)
   const handleCancel = () => {
+    setCurrentPassword("");
+    setNewPassword("");
+    setConfirmPassword("");
+    toast("Profile edits discarded");
     setSelectedFile(null);
     setPreviewUrl(null);
     const userStr = localStorage.getItem("user");
@@ -203,7 +213,7 @@ const ProfileSettings = () => {
                 <input
                   id="avatar-upload"
                   type="file"
-                  accept="image/*"
+                  accept="image/jpeg,image/png,image/webp"
                   className="hidden"
                   onChange={handleFileSelect}
                 />

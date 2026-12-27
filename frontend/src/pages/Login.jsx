@@ -71,14 +71,14 @@ const Login = () => {
 
               {/* Email */}
               <div>
-                <label className="block text-sm font-medium text-[#3d3636] mb-2">
+                <label htmlFor="email" className="block text-sm font-medium text-[#3d3636] mb-2">
                   Email
                 </label>
                 <div className="relative">
                   <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-[#66342b]" />
                   <input
                     type="email"
-                    name="email"
+                    id="email" name="email"
                     value={formData.email}
                     onChange={handleChange}
                     required
@@ -91,14 +91,14 @@ const Login = () => {
 
               {/* Password */}
               <div>
-                <label className="block text-sm font-medium text-[#3d3636] mb-2">
+                <label htmlFor="password" className="block text-sm font-medium text-[#3d3636] mb-2">
                   Password
                 </label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-[#66342b]" />
                   <input
                     type={showPassword ? 'text' : 'password'}
-                    name="password"
+                    id="password" name="password"
                     value={formData.password}
                     onChange={handleChange}
                     required

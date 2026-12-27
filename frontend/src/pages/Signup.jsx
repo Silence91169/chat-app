@@ -102,14 +102,14 @@ const Signup = () => {
 
               {/* Name */}
               <div>
-                <label className="block text-sm font-medium text-[#3d3636] mb-2">
+                <label htmlFor="name" className="block text-sm font-medium text-[#3d3636] mb-2">
                   Full Name
                 </label>
                 <div className="relative">
                   <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-[#66342b]" />
                   <input
                     type="text"
-                    name="name"
+                    id="name" name="name"
                     value={formData.name}
                     onChange={handleChange}
                     required
@@ -122,14 +122,14 @@ const Signup = () => {
 
               {/* Email */}
               <div>
-                <label className="block text-sm font-medium text-[#3d3636] mb-2">
+                <label htmlFor="email" className="block text-sm font-medium text-[#3d3636] mb-2">
                   Email
                 </label>
                 <div className="relative">
                   <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-[#66342b]" />
                   <input
                     type="email"
-                    name="email"
+                    id="email" name="email"
                     value={formData.email}
                     onChange={handleChange}
                     required
@@ -142,14 +142,14 @@ const Signup = () => {
 
               {/* Password */}
               <div>
-                <label className="block text-sm font-medium text-[#3d3636] mb-2">
+                <label htmlFor="password" className="block text-sm font-medium text-[#3d3636] mb-2">
                   Password
                 </label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-[#66342b]" />
                   <input
                     type={showPassword ? "text" : "password"}
-                    name="password"
+                    id="password" name="password"
                     value={formData.password}
                     onChange={handleChange}
                     required
@@ -171,14 +171,14 @@ const Signup = () => {
 
               {/* Confirm Password */}
               <div>
-                <label className="block text-sm font-medium text-[#3d3636] mb-2">
+                <label htmlFor="confirmPassword" className="block text-sm font-medium text-[#3d3636] mb-2">
                   Confirm Password
                 </label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-[#66342b]" />
                   <input
                     type={showConfirmPassword ? "text" : "password"}
-                    name="confirmPassword"
+                    id="confirmPassword" name="confirmPassword"
                     value={formData.confirmPassword}
                     onChange={handleChange}
                     required
@@ -189,6 +189,7 @@ const Signup = () => {
                   />
                   <button
                     type="button"
+                    aria-label={showConfirmPassword ? "Hide confirmed password" : "Show confirmed password"}
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-[#66342b]"
                   >
