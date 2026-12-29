@@ -91,6 +91,10 @@ const Signup = () => {
             </p>
           </div>
 
+          <p className="mb-5 text-center text-sm text-gray-700">
+            Need help? <a className="underline" href="mailto:completeworks99@gmail.com">completeworks99@gmail.com</a>
+          </p>
+
           {/* Form */}
           <div className="bg-white rounded-2xl shadow-xl p-8 border border-gray-100">
             <SocialLogin onEmailStatus={setEmailSignup} />

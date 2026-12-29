@@ -59,6 +59,10 @@ const Login = () => {
             <p className="text-[#3d3636] opacity-70 mt-2">Sign in to continue chatting</p>
           </div>
 
+          <p className="mb-5 text-center text-sm text-gray-700">
+            Need help? <a className="underline" href="mailto:completeworks99@gmail.com">completeworks99@gmail.com</a>
+          </p>
+
           <div className="bg-white rounded-2xl shadow-xl p-8 border border-gray-100">
             <SocialLogin />
             <form onSubmit={handleSubmit} className="space-y-6">
