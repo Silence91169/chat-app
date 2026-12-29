@@ -4,12 +4,14 @@ import {
   Search,
   Send,
   ArrowUpDown,
+  X,
+  UserPlus,
 } from "lucide-react";
 import toast from 'react-hot-toast';
 import api from "../api/axios";
 import socket from "../socket/index";
 
-const ChatSection = ({ selectedRoom, onRoomLoaded }) => {
+const ChatSection = ({ selectedRoom, onRoomLoaded, onDiscover, onFriends }) => {
   const navigate = useNavigate();
   const [rooms, setRooms] = useState([]);
   const currentRoom = useRef(null);
@@ -428,24 +430,38 @@ const ChatSection = ({ selectedRoom, onRoomLoaded }) => {
 
       <div className={`${activeRoom ? "hidden lg:flex" : "flex"} flex-col bg-white border-r border-gray-200 h-full overflow-hidden`}>
         
-        <div className="p-6">
-          <h1 className="text-4xl font-black">Chats</h1>
+        <div className="p-4 sm:p-6">
+          <div className="flex items-center justify-between gap-3">
+            <h1 className="text-3xl font-bold tracking-tight text-slate-900">Chats</h1>
+            <button type="button" onClick={onFriends} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-slate-900 px-3 text-sm font-semibold text-white hover:bg-slate-700">
+              <UserPlus size={16} aria-hidden="true" /> New chat
+            </button>
+          </div>
 
           {/* Search Bar with Filter Buttons */}
           <div className="flex gap-2 mt-4">
-            <div className="relative flex-1">
+            <div className="relative min-w-0 flex-1">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 w-5 h-5" />
               <input
                 type="text"
-                placeholder="Search chats..."
+                placeholder="Search chats…"
+                aria-label="Search chats"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full rounded-full border border-gray-200 bg-gray-50 py-3 pl-12 pr-4 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                className="w-full rounded-full border border-gray-200 bg-gray-50 py-3 pl-12 pr-9 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
               />
+              {searchQuery && (
+                <button type="button" aria-label="Clear chat search" onClick={() => setSearchQuery("")}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-600 hover:bg-slate-200">
+                  <X size={16} aria-hidden="true" />
+                </button>
+              )}
             </div>
-            
+
             {/* Unread Filter Button */}
             <button
+              aria-pressed={showUnreadOnly}
+              aria-label="Unread chats only"
               onClick={() => setShowUnreadOnly(!showUnreadOnly)}
               className={`rounded-full p-3 flex items-center justify-center transition-colors relative ${
                 showUnreadOnly
@@ -466,6 +482,8 @@ const ChatSection = ({ selectedRoom, onRoomLoaded }) => {
             
             {/* Sort Button */}
             <button
+              aria-pressed={sortAlphabetically}
+              aria-label="Sort chats alphabetically"
               onClick={() => setSortAlphabetically(!sortAlphabetically)}
               className={`rounded-full p-3 flex items-center justify-center transition-colors ${
                 sortAlphabetically
@@ -821,14 +839,11 @@ const ChatSection = ({ selectedRoom, onRoomLoaded }) => {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z" />
                 </svg>
               </div>
-              <h2 className="text-2xl font-bold text-gray-800 mb-3">Welcome to Chat</h2>
-              <p className="text-gray-500 mb-6">Select a conversation from the list to start messaging with your friends</p>
-              <div className="flex items-center justify-center gap-2 text-sm text-gray-400">
-                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M7.707 3.293a1 1 0 010 1.414L5.414 7H11a7 7 0 017 7v2a1 1 0 11-2 0v-2a5 5 0 00-5-5H5.414l2.293 2.293a1 1 0 11-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clipRule="evenodd" />
-                </svg>
-                <span>Choose a chat to begin</span>
-              </div>
+              <h2 className="text-2xl font-bold tracking-tight text-slate-900">Your conversations</h2>
+              <p className="mt-2 mb-5 text-slate-600">Open a conversation or find someone to chat with.</p>
+              <button type="button" onClick={onDiscover} className="min-h-11 rounded-xl border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-900 hover:border-primary hover:bg-orange-50">
+                Discover people
+              </button>
             </div>
           </div>
         )}

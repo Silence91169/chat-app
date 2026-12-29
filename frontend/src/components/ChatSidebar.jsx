@@ -45,7 +45,7 @@ const ChatSidebar = ({ activeTab, onTabChange }) => {
   };
 
   return (
-    <aside className="flex shrink-0 lg:h-dvh lg:flex-col justify-between bg-background-dark lg:w-64 p-2 lg:p-6">
+    <aside className="flex shrink-0 lg:h-dvh lg:flex-col justify-between bg-background-dark lg:w-60 p-2 lg:p-5 border-t border-white/15 lg:border-t-0">
 
       {/* TOP SECTION */}
       <div className="flex lg:flex-col lg:gap-10">
@@ -63,44 +63,44 @@ const ChatSidebar = ({ activeTab, onTabChange }) => {
 
           {/* CHATS */}
           <button
-            onClick={() => onTabChange("chat")}
-            className={`flex items-center gap-3 px-3 lg:px-4 py-3 rounded-full transition-all
+            aria-current={activeTab === "chat" ? "page" : undefined} onClick={() => onTabChange("chat")}
+            className={`flex flex-col lg:flex-row items-center gap-1 lg:gap-3 px-2.5 lg:px-4 py-2.5 rounded-xl transition-colors
               ${
                 activeTab === "chat"
                   ? "bg-primary/20 text-primary font-semibold"
-                  : "text-text-secondary-light hover:bg-white/10"
+                  : "text-white/75 hover:bg-white/10 hover:text-white"
               }`}
           >
             <MessageSquare size={22} />
-            <span className="sr-only lg:not-sr-only text-base">Chats</span>
+            <span className="text-[11px] lg:text-sm">Chats</span>
           </button>
 
           {/* FRIENDS — optional for future */}
           <button
-            onClick={() => onTabChange("friends")}
-            className={`flex items-center gap-3 px-3 lg:px-4 py-3 rounded-full transition-all
+            aria-current={activeTab === "friends" ? "page" : undefined} onClick={() => onTabChange("friends")}
+            className={`flex flex-col lg:flex-row items-center gap-1 lg:gap-3 px-2.5 lg:px-4 py-2.5 rounded-xl transition-colors
               ${
                 activeTab === "friends"
                   ? "bg-primary/20 text-primary font-semibold"
-                  : "text-text-secondary-light hover:bg-white/10"
+                  : "text-white/75 hover:bg-white/10 hover:text-white"
               }`}
           >
             <Users size={22} />
-            <span className="sr-only lg:not-sr-only text-base">Friends</span>
+            <span className="text-[11px] lg:text-sm">Friends</span>
           </button>
 
           {/* GLOBAL */}
           <button
-            onClick={() => onTabChange("global")}
-            className={`flex items-center gap-3 px-3 lg:px-4 py-3 rounded-full transition-all
+            aria-current={activeTab === "global" ? "page" : undefined} onClick={() => onTabChange("global")}
+            className={`flex flex-col lg:flex-row items-center gap-1 lg:gap-3 px-2.5 lg:px-4 py-2.5 rounded-xl transition-colors
               ${
                 activeTab === "global"
                   ? "bg-primary/20 text-primary font-semibold"
-                  : "text-text-secondary-light hover:bg-white/10"
+                  : "text-white/75 hover:bg-white/10 hover:text-white"
               }`}
           >
             <Globe size={22} />
-            <span className="sr-only lg:not-sr-only text-base">Global</span>
+            <span className="text-[11px] lg:text-sm">Global</span>
           </button>
         </nav>
       </div>
@@ -111,21 +111,21 @@ const ChatSidebar = ({ activeTab, onTabChange }) => {
         {/* LOGOUT BUTTON */}
         <button
           onClick={handleLogout}
-          className="flex items-center gap-3 px-3 lg:px-4 py-3 rounded-full text-text-secondary-light hover:bg-white/10 transition-all"
+          className="flex flex-col lg:flex-row items-center gap-1 lg:gap-3 px-2.5 lg:px-4 py-2.5 rounded-full text-white/75 hover:bg-white/10 hover:text-white transition-all"
         >
           <LogOut size={20} />
-          <span className="sr-only lg:not-sr-only text-base font-medium">Logout</span>
+          <span className="text-[11px] lg:text-sm font-medium">Logout</span>
         </button>
 
         {/* USER PROFILE */}
         <button
-          aria-label="Profile settings" onClick={() => onTabChange("profile")}
+          aria-label="Profile settings" aria-current={activeTab === "profile" ? "page" : undefined} onClick={() => onTabChange("profile")}
           className="flex items-center gap-3 rounded-full px-2 py-2 transition-all
              hover:bg-white/10 hover:scale-[1.02]"
         >
           <div className="relative">
             {user.avatar ? (
-              <div className="h-8 w-8 lg:h-12 lg:w-12 rounded-full overflow-hidden border-2 border-accent-tertiary shadow-md">
+              <div className="h-8 w-8 lg:h-10 lg:w-10 rounded-full overflow-hidden border-2 border-accent-tertiary shadow-md">
                 <img
                   src={user.avatar}
                   alt="Profile"
@@ -133,7 +133,7 @@ const ChatSidebar = ({ activeTab, onTabChange }) => {
                 />
               </div>
             ) : (
-              <div className="h-8 w-8 lg:h-12 lg:w-12 rounded-full bg-accent-secondary flex items-center justify-center text-white font-bold border-2 border-accent-tertiary shadow-md">
+              <div className="h-8 w-8 lg:h-10 lg:w-10 rounded-full bg-accent-secondary flex items-center justify-center text-white font-bold border-2 border-accent-tertiary shadow-md">
                 <span>{getInitials(user.name || "User")}</span>
               </div>
             )}

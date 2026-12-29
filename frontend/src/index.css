@@ -14,3 +14,12 @@
   --color-text-secondary-dark: #66342b;
   --color-text-secondary-light: #da7d6c;
 }
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid #f07760;
+  outline-offset: 3px;
+}
+
+button:enabled {
+  cursor: pointer;
+}
