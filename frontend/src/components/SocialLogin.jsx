@@ -16,7 +16,7 @@ function load(url) {
   return scripts.get(url);
 }
 
-export default function SocialLogin({ onEmailStatus }) {
+export default function SocialLogin({ signup }) {
   const google = useRef(null);
   const navigate = useNavigate();
   const [apple, setApple] = useState(null);
@@ -28,11 +28,11 @@ export default function SocialLogin({ onEmailStatus }) {
     let active = true;
     const controller = new AbortController();
     const target = google.current;
-    const failed = () => { if (active) setError("Sign-in unavailable. Retry or use email."); };
+    const failed = () => { if (active) setError("Could not load account sign-in."); };
     const start = async () => {
-      const {data:{clients, nonce, emailSignup}} = await api.get("/auth/social", { signal: controller.signal });
+      const {data:{clients, nonce}} = await api.get("/auth/social", { signal: controller.signal });
       if (!active) return;
-      onEmailStatus?.(emailSignup);
+      if (!clients.google && !clients.apple) return failed();
       async function finish(provider, token) {
         if (!active) return;
         setBusy(true);
@@ -71,9 +71,9 @@ export default function SocialLogin({ onEmailStatus }) {
         });
       }).catch(failed);
     };
-    start().catch(() => { if (active) { onEmailStatus?.(false); failed(); } });
+    start().catch(failed);
     return () => { active = false; controller.abort(); target.replaceChildren(); };
-  }, [navigate, retry, onEmailStatus]);
+  }, [navigate, retry]);
 
   return <div className={ready || apple || error ? "mb-5 space-y-3" : ""}>
     <div ref={google} className="flex justify-center" />
@@ -84,6 +84,6 @@ export default function SocialLogin({ onEmailStatus }) {
       <button className="underline" type="button" onClick={() => {
         setReady(false); setApple(null); setError(""); setRetry(n => n+1);
       }}>Retry</button></p>}
-    {!onEmailStatus && (ready || apple) && <p className="text-center text-sm text-gray-500">or use email</p>}
+    {!signup && (ready || apple) && <p className="text-center text-sm text-gray-500">or use email</p>}
   </div>;
 }

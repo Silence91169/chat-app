@@ -23,17 +23,3 @@ test("Reject unverified, unbound or misdirected provider claims", async () => {
   const wrong = await generateKeyPair("RS256");
   await assert.rejects(verifyIdentity(await sign(), "google", "test", "challenge", wrong.publicKey));
 });
-
-test("Sign-up availability never exposes the sender or API key", async () => {
-  const {beginSocial} = await import("../controllers/social.js");
-  const env = process.env;
-  try {
-    process.env = {...env, GOOGLE_CLIENT_ID:"", APPLE_CLIENT_ID:"", BREVO_API_KEY:"fixture", EMAIL:""};
-    const res = { set() {}, json(data) { return data; } };
-    assert.deepEqual(await beginSocial({},res), {clients:{}, emailSignup:false});
-    process.env.EMAIL = "sender@example.invalid";
-    assert.deepEqual(await beginSocial({},res), {clients:{}, emailSignup:true});
-  } finally {
-    process.env = env;
-  }
-});

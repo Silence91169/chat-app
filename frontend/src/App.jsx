@@ -1,10 +1,8 @@
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import { Toaster } from 'react-hot-toast';
 import Login from "./pages/Login";
-import Signup from "./pages/Signup";
 import Home from "./pages/Home";
 import ProtectedRoute from "./utils/ProtectedRoute";
-import VerifyOtp from "./components/VerifyOtp";
 
 function App() {
 
@@ -59,12 +57,12 @@ function App() {
 
         {/* Public Routes */}
         <Route path="/login" element={<Login />} />
-        <Route path="/signup" element={<Signup />} />
+        <Route path="/signup" element={<Login signup />} />
         
         {/* Default redirect - to chat if authenticated, login if not */}
         <Route path="/" element={<Login />} />
 
-        <Route path="/verify-otp" element={<VerifyOtp />} />
+        <Route path="/verify-otp" element={<Login signup />} />
 
       </Routes>
     </Router>

@@ -3,10 +3,9 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, Mail, Lock, MessageCircle, Loader2 } from 'lucide-react';
 import { LoginUser } from '../api/axios';
-import login_image from '../assets/login_illustration.jpg';
 import socket from '../socket/index.js';
 
-const Login = () => {
+const Login = ({ signup = false }) => {
   const [formData, setFormData] = useState({ email: '', password: '' });
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -44,28 +43,28 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen w-full grid grid-cols-1 md:grid-cols-2 bg-[#fefefe]">
+    <div className="auth-shell min-h-screen grid lg:grid-cols-[1fr_0.9fr]">
 
 
-      <div className="flex items-center justify-center p-6 bg-[#fefefe]">
+      <div className="flex items-center justify-center px-5 py-10 sm:p-10">
         <div className="w-full max-w-md">
 
           {/* Logo */}
-          <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center w-16 h-16 bg-[#FE795F] rounded-2xl shadow-lg">
+          <div className="mb-7">
+            <div className="inline-flex items-center justify-center w-12 h-12 bg-[#132e30] rounded-2xl shadow-sm mb-5">
               <MessageCircle className="w-8 h-8 text-white" />
             </div>
-            <h1 className="text-3xl font-bold text-[#3d3636]">Welcome Back</h1>
-            <p className="text-[#3d3636] opacity-70 mt-2">Sign in to continue chatting</p>
+            <h1 className="text-4xl font-bold tracking-tight text-[#132e30]">{signup ? "Create your account" : "Welcome back"}</h1>
+            <p className="text-[#3d3636] opacity-70 mt-2">{signup ? "Continue with Google to join Connect Chat." : "Sign in to Connect Chat."}</p>
           </div>
 
           <p className="mb-5 text-center text-sm text-gray-700">
             Need help? <a className="underline" href="mailto:completeworks99@gmail.com">completeworks99@gmail.com</a>
           </p>
 
-          <div className="bg-white rounded-2xl shadow-xl p-8 border border-gray-100">
-            <SocialLogin />
-            <form onSubmit={handleSubmit} className="space-y-6">
+          <div className="bg-white rounded-3xl shadow-sm p-5 sm:p-8 border border-[#dce8e3]">
+            <SocialLogin signup={signup} />
+            {!signup && <form onSubmit={handleSubmit} className="space-y-6">
 
               {error && (
                 <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
@@ -125,8 +124,8 @@ const Login = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full bg-[#FE795F] text-white py-3 rounded-lg 
-                font-medium hover:bg-[#DA7D6C] transition shadow-lg 
+                className="w-full bg-[#176b61] text-white py-3 rounded-lg
+                font-medium hover:bg-[#12564e] transition shadow-lg
                 disabled:opacity-50 flex items-center justify-center"
               >
                 {loading ? (
@@ -138,12 +137,12 @@ const Login = () => {
                   'Sign In'
                 )}
               </button>
-            </form>
+            </form>}
 
             <div className="mt-6 text-center text-sm text-[#3d3636]">
-              Don't have an account?{' '}
-              <Link to="/signup" className="text-[#FE795F] font-medium">
-                Sign up
+              {signup ? "Already have an account?" : "New to Connect Chat?"}{' '}
+              <Link to={signup ? "/login" : "/signup"} className="text-[#176b61] font-semibold">
+                {signup ? "Sign in" : "Create an account"}
               </Link>
             </div>
           </div>
@@ -151,13 +150,16 @@ const Login = () => {
         </div>
       </div>
 
-      <div className="hidden md:flex items-center justify-center p-10 bg-[#fefefe]">
-        <img 
-          src={login_image}
-          alt="illustration"
-          className="w-3/4 max-w-xl"
-        />
-      </div>
+      <aside className="auth-art hidden lg:flex items-center justify-center p-12" aria-hidden="true">
+        <div className="auth-preview max-w-sm w-full">
+          <div className="flex items-center gap-3 border-b border-white/15 pb-5 mb-6">
+            <MessageCircle size={22} />
+            <span className="font-semibold tracking-tight">Connect Chat</span>
+          </div>
+          <div className="rounded-2xl rounded-bl-sm bg-white/12 px-5 py-4 mr-10">Are we still on for tonight?</div>
+          <div className="rounded-2xl rounded-br-sm bg-[#a8e6ce] text-[#132e30] px-5 py-4 ml-10 mt-4">Yes! See you at 7.</div>
+        </div>
+      </aside>
     </div>
   );
 };

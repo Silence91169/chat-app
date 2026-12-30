@@ -10,8 +10,8 @@ test("chat requires the database and both signing keys", () => {
   assert.equal(readiness(keys, true).chat, true);
 });
 test("readiness exposes only flags and tracks optional integrations separately", () => {
-  assert.deepEqual(readiness(keys, true), {chat:true, emailConfigured:false, avatarsConfigured:false});
-  const env = { ...keys, EMAIL: "user@example.com", BREVO_API_KEY: "test",
+  assert.deepEqual(readiness(keys, true), {chat:true, avatarsConfigured:false});
+  const env = { ...keys,
     CLOUDINARY_CLOUD_NAME: "cloud", CLOUDINARY_API_KEY: "key", CLOUDINARY_API_SECRET: "secret" };
-  assert.deepEqual(readiness(env, true), {chat:true, emailConfigured:true, avatarsConfigured:true});
+  assert.deepEqual(readiness(env, true), {chat:true, avatarsConfigured:true});
 });

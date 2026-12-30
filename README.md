@@ -3,7 +3,7 @@
 [![CI](https://github.com/Silence91169/chat-app/actions/workflows/ci.yml/badge.svg)](https://github.com/Silence91169/chat-app/actions/workflows/ci.yml)
 [![License: ISC](https://img.shields.io/badge/license-ISC-blue.svg)](LICENSE)
 
-A full-stack, one-to-one chat application built with React, Express, MongoDB, and Socket.IO. It combines OTP registration, JWT authentication, friend workflows, persistent conversations, unread counts, presence, and avatar uploads in a responsive interface.
+A full-stack, one-to-one chat application built with React, Express, MongoDB, and Socket.IO. It combines Google sign-in, JWT authentication, friend workflows, persistent conversations, unread counts, presence, and avatar uploads in a responsive interface.
 
 ## Service status
 
@@ -21,7 +21,6 @@ flowchart LR
     API --> Mongo[(MongoDB)]
     Realtime --> Mongo
     API --> Cloudinary[Cloudinary avatars]
-    API --> Brevo[Brevo OTP email]
 ```
 
 The backend authorizes HTTP and realtime operations independently. Joining or publishing to a room requires membership; messaging additionally requires an accepted friendship. Realtime broadcasts use the room stored with the message rather than a client-supplied destination.
@@ -30,7 +29,6 @@ The backend authorizes HTTP and realtime operations independently. Joining or pu
 
 - Short-lived access tokens and rotated, HTTP-only refresh cookies
 - SHA-256 refresh-token digests in MongoDB instead of plaintext tokens
-- Cryptographically generated six-digit OTPs, a 60-second resend cooldown, five-attempt limit, and five-minute expiry
 - Participant checks on room reads, writes, joins, read receipts, and unsend notifications
 - Recipient-scoped friend-request acceptance
 - JPEG, PNG, or WebP avatar uploads limited to one 5 MB file; temporary files are removed after Cloudinary upload
@@ -55,7 +53,7 @@ The backend authorizes HTTP and realtime operations independently. Joining or pu
 
 ## Local setup
 
-Prerequisites: Node.js 20.19 or newer, npm, MongoDB, and credentials for Brevo and Cloudinary.
+Prerequisites: Node.js 24 or newer, npm, MongoDB, and credentials for Google sign-in and optional Cloudinary avatars.
 
 ```bash
 git clone https://github.com/Silence91169/chat-app.git
@@ -87,8 +85,6 @@ Development defaults to `http://localhost:5000`. Production defaults to the orig
 | `ACCESS_TOKEN_SECRET` | Access-token signing secret |
 | `REFRESH_TOKEN_SECRET` | Refresh-token signing secret |
 | `FRONTEND_URL` | Production browser origin allowed by CORS |
-| `BREVO_API_KEY` | Brevo transactional-email key |
-| `EMAIL` | Verified OTP sender address |
 | `CLOUDINARY_CLOUD_NAME` | Cloudinary account name |
 | `CLOUDINARY_API_KEY` | Cloudinary API key |
 | `CLOUDINARY_API_SECRET` | Cloudinary API secret |
@@ -121,7 +117,7 @@ All routes except authentication require `Authorization: Bearer <access-token>`.
 
 | Area | Routes |
 | --- | --- |
-| Authentication | `POST /api/auth/send-otp`, `/verify-otp`, `/login`, `/refresh-token`, `/logout` |
+| Authentication | `GET and POST /api/auth/social`, `POST /api/auth/login`, `/refresh-token`, `/logout` |
 | Friends | `POST /api/friends/request`, `/accept`, `/reject`, `/remove`, `/cancel`; `GET /pending`, `/sent`, `/list`, `/rejected`, `/status/:friendId` |
 | Rooms | `GET /api/rooms/my`, `/with/:friendId`; `POST /api/rooms/:roomId/mark-read` |
 | Messages | `GET /api/messages/:roomId`; `POST /api/messages`; `PUT /api/messages/unsend/:messageId` |
